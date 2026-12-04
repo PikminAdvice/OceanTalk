@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ocean Talk! 海洋自然英語對話</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/aquarium.css" />
+</head>
+<body>
+  <!-- 4 場景外部音樂檔 -->
+  <audio id="bgm-select" src="audio/bgm_select.mp3" loop preload="none"></audio>
+  <audio id="bgm-map" src="audio/bgm_map.mp3" loop preload="none"></audio>
+  <audio id="bgm-stage" src="audio/bgm_stage.mp3" loop preload="none"></audio>
+  <audio id="bgm-vault" src="audio/bgm_vault.mp3" loop preload="none"></audio>
+
+  <!-- 頂部導覽列 -->
+  <header id="top-bar" class="top-bar hidden">
+    <div class="brand" id="btn-back-map" style="cursor: pointer;" title="回到海底地圖">
+      <span class="brand-icon">🌊</span>
+      <div>
+        <h1 id="header-level-title">Level 1</h1>
+        <p class="subtitle" id="header-level-sub">淺灘 Shallows</p>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <!-- 主功能分頁切換 -->
+      <div class="main-nav-pills">
+        <button id="nav-btn-map" class="nav-pill active">🗺️ 小徑</button>
+        <button id="nav-btn-aquarium" class="nav-pill">🐠 水族箱</button>
+        <button id="nav-btn-shop" class="nav-pill">🏪 賣場</button>
+      </div>
+
+      <!-- 閃亮貝殼幣統計 -->
+      <div class="shell-pill" title="挑戰不同難度可獲得貝殼幣，全通關還有額外獎勵喔！">
+        <span>🐚</span>
+        <span id="shell-count">0</span>
+      </div>
+
+      <!-- 一鍵靜音 ＋ 左右橫移音量條 -->
+      <div class="bgm-control-group" title="調整背景音樂音量">
+        <button id="btn-toggle-bgm" class="btn-mute-icon" aria-label="靜音切換">🔊</button>
+        <input type="range" id="bgm-volume-slider" class="bgm-slider" min="0" max="100" value="80" aria-label="背景音樂音量" />
+      </div>
+
+      <!-- 雨果單字庫按鈕 -->
+      <button id="btn-open-vault" class="btn-vault" aria-label="開啟雨果單字庫">
+        <span>📖 單字庫</span>
+        <span id="vault-count" class="badge-count">0</span>
+      </button>
+
+      <!-- 換難度按鈕 -->
+      <button id="btn-change-level" class="btn-change-level">換難度</button>
+
+      <!-- isPro 權限模擬開關 -->
+      <div class="pro-switch-wrap" title="切換免費版與 VIP 會員狀態測試">
+        <span class="pro-label" id="pro-status-text">免費</span>
+        <label class="switch">
+          <input type="checkbox" id="toggle-pro" />
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <!-- 免費版專屬廣告橫幅區 -->
+  <div id="ad-banner" class="ad-banner hidden">
+    <div class="ad-content">
+      <span class="ad-tag">廣告</span>
+      <span>升級 VIP 移除全站廣告，並解鎖 Level 4 海溝深度對話！</span>
+      <button id="btn-ad-upgrade" class="btn-upgrade-mini">體驗 VIP</button>
+    </div>
+  </div>
+
+  <!-- 畫面 1：初始難度選擇畫面 -->
+  <section id="view-level-select" class="level-select-screen">
+    <div class="level-select-container">
+      <div class="hero-header">
+        <div class="hero-badge">🌊 兒童自然英語對話</div>
+        <h1 class="hero-title">Ocean Talk</h1>
+        <p class="hero-subtitle">選一個難度開始，之後會自動記住喔！</p>
+      </div>
+
+      <div class="level-cards-list">
+        <button class="level-card" data-level="1">
+          <div class="level-card-info">
+            <h3>Level 1 · 淺灘 Shallows</h3>
+            <p>短問答、日常生活情境、馬上用得到的自然句型</p>
+          </div>
+          <span class="level-pill-status ready">已開放 1–10 關</span>
+        </button>
+
+        <button class="level-card" data-level="2">
+          <div class="level-card-info">
+            <h3>Level 2 · 珊瑚礁 Reef</h3>
+            <p>出遊計畫、過去式與未來式、表達喜好與原因</p>
+          </div>
+          <span class="level-pill-status soon">即將推出</span>
+        </button>
+
+        <button class="level-card" data-level="3">
+          <div class="level-card-info">
+            <h3>Level 3 · 深海 Deep Sea</h3>
+            <p>多輪情境討論、比較差異、清楚表達個人意見</p>
+          </div>
+          <span class="level-pill-status soon">即將推出</span>
+        </button>
+
+        <button class="level-card" data-level="4">
+          <div class="level-card-info">
+            <h3>Level 4 · 海溝 Trench <span class="vip-tag">👑 VIP</span></h3>
+            <p>說故事、時事新聞探討、假設語氣與道地口語</p>
+          </div>
+          <span class="level-pill-status soon">VIP 專屬</span>
+        </button>
+      </div>
+
+      <p class="level-footer-note">💡 每關都有「簡易、中等、進階」三顆星星等你點亮喔！</p>
+    </div>
+  </section>
+
+  <!-- 畫面 2：蜿蜒海底路徑地圖 (100 關舞台) -->
+  <section id="view-map" class="map-screen hidden">
+    <div class="bubbles-bg" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <div id="fish-silhouettes-bg" class="fish-silhouettes-bg" aria-hidden="true"></div>
+
+    <!-- 地圖頂部總進度與星星統計卡 -->
+    <div class="map-progress-card">
+      <div class="map-progress-top">
+        <span class="map-progress-title">🗺️ 淺灘冒險進度：<strong id="map-completion-pct">0%</strong>（<span id="map-completion-count">0</span>/100 關）</span>
+        <span class="map-star-total">⭐ <strong id="map-total-stars">0</strong> / 300</span>
+      </div>
+      <div class="map-progress-bar-bg">
+        <div id="map-completion-bar" class="map-progress-bar-fill" style="width: 0%;"></div>
+      </div>
+    </div>
+
+    <div id="winding-map-wrapper" class="winding-map-wrapper">
+      <svg id="map-svg-path" class="map-svg-path" preserveAspectRatio="none"></svg>
+      <div id="map-characters-layer" class="map-characters-layer"></div>
+      <div id="map-nodes-layer" class="map-nodes-layer"></div>
+    </div>
+
+    <!-- 右下角懸浮按鈕 -->
+    <div class="floating-map-controls">
+      <button id="btn-map-current" class="btn-float-circle" title="跳到目前挑戰關卡">📍</button>
+      <button id="btn-map-top" class="btn-float-circle top-btn" title="回到最頂端">⬆<span>TOP</span></button>
+    </div>
+  </section>
+
+  <!-- 畫面 3：關卡互動舞台 -->
+  <section id="view-stage" class="stage-screen hidden">
+    <div class="container">
+      <div class="lesson-header-card">
+        <div class="lesson-info">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+            <span class="lesson-chapter-tag" id="lesson-chapter-tag">Chapter 1 · 生活大冒險</span>
+            <span class="lesson-diff-badge" id="lesson-current-diff-badge">☆ 中等難度</span>
+          </div>
+          <h2 id="lesson-title">1-1 生鮮超市與濃湯時間</h2>
+          <p id="lesson-desc">點擊任意英文單字可即時連線查詢音標與解釋，也能按「聽中文」自己獨立學習！</p>
+        </div>
+
+        <!-- 對話播放與聽力工具列 -->
+        <div id="dialogue-tools">
+          <div class="playback-controls">
+            <button id="btn-play-all" class="btn-play-all">🔊 整段連播</button>
+            <button id="btn-toggle-blind" class="btn-blind-mode">🙈 純聽力模式：關</button>
+            <button id="btn-toggle-view-mode" class="btn-view-mode">📜 切換：展開全部 16 句</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 模式 A：角色自然對話舞台 -->
+      <div id="dialogue-container">
+        <div id="dialogue-stage" class="dialogue-stage" aria-live="polite"></div>
+
+        <!-- 逐句推進操作列（懸浮於底部進度條上方） -->
+        <div id="step-controls" class="step-controls">
+          <div class="step-counter" id="step-counter-label">進度：1 / 16 句</div>
+          <button id="btn-next-line" class="btn-next-line">下一句 ➔</button>
+          <button id="btn-complete-lesson" class="btn-complete-lesson hidden">🎉 完成本關，領取貝殼！</button>
+        </div>
+      </div>
+
+      <!-- 模式 B：特殊遊戲關卡舞台 -->
+      <div id="game-container" class="game-container hidden"></div>
+    </div>
+
+    <!-- 底部固定列：返回地圖按鈕 ＋ 多鄰國風格視覺進度條 -->
+    <div class="duo-bottom-bar">
+      <button id="btn-return-map" class="btn-duo-back" title="返回海底地圖">⬅ 地圖</button>
+      <div class="duo-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100">
+        <div id="duo-progress-fill" class="duo-progress-fill" style="width: 10%;">
+          <div class="duo-progress-shine"></div>
+        </div>
+      </div>
+      <div class="stage-progress-pill" id="stage-progress-text">1 / 16</div>
+    </div>
+  </section>
+
+  <!-- 畫面 4：我的水族箱養成舞台 -->
+  <section id="view-aquarium" class="aquarium-screen hidden"></section>
+
+  <!-- 畫面 5：海洋賣場（魚種圖鑑、飾品、飼料） -->
+  <section id="view-shop" class="shop-screen hidden"></section>
+
+  <!-- 關卡難易度選擇彈跳視窗（☆簡易 / ☆中等 / ☆進階） -->
+  <div id="difficulty-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card diff-modal-card">
+      <button id="btn-close-diff-modal" class="btn-close-modal" aria-label="關閉">✕</button>
+      <div class="diff-modal-header">
+        <span class="lesson-chapter-tag" id="diff-modal-stage-tag">第 1 關</span>
+        <h3 id="diff-modal-title">1-1 生鮮超市與濃湯時間</h3>
+        <p class="diff-modal-hint">請選擇難易度，一種難度代表一顆星星。<br/>三種難度全通關可額外獲得 <strong>+5 🐚</strong> 獎勵！</p>
+      </div>
+
+      <div class="diff-options-list">
+        <button class="diff-option-btn" data-diff="easier">
+          <div class="diff-opt-left">
+            <span class="diff-star-symbol" id="star-sym-easier">☆</span>
+            <span class="diff-opt-name">簡易</span>
+          </div>
+          <span class="diff-opt-reward" id="reward-tag-easier">+10 🐚</span>
+        </button>
+
+        <button class="diff-option-btn" data-diff="normal">
+          <div class="diff-opt-left">
+            <span class="diff-star-symbol" id="star-sym-normal">☆</span>
+            <span class="diff-opt-name">中等</span>
+          </div>
+          <span class="diff-opt-reward" id="reward-tag-normal">+15 🐚</span>
+        </button>
+
+        <button class="diff-option-btn" data-diff="harder">
+          <div class="diff-opt-left">
+            <span class="diff-star-symbol" id="star-sym-harder">☆</span>
+            <span class="diff-opt-name">進階</span>
+          </div>
+          <span class="diff-opt-reward" id="reward-tag-harder">+20 🐚</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 單字詳解彈出視窗 -->
+  <div id="word-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card word-modal-card">
+      <button id="btn-close-word-modal" class="btn-close-modal" aria-label="關閉">✕</button>
+      <div class="word-header">
+        <div>
+          <h3 id="dict-word" class="dict-word-title">fresh</h3>
+          <div class="dict-meta">
+            <span id="dict-phonetic" class="dict-phonetic">/freʃ/</span>
+            <span id="dict-pos" class="dict-pos">adj.</span>
+            <span id="dict-source-badge" class="dict-source-badge">🌐 線上辭典</span>
+          </div>
+        </div>
+        <div class="word-audio-btns">
+          <button id="btn-speak-word" class="btn-audio-circle" title="正常發音">🔊</button>
+          <button id="btn-speak-slow" class="btn-audio-slow" title="慢速發音">🐢 慢速</button>
+        </div>
+      </div>
+
+      <div class="dict-meaning-box">
+        <p id="dict-meaning" class="dict-meaning">查詢中...</p>
+      </div>
+
+      <div class="dict-example-box">
+        <div class="example-top">
+          <span class="example-label" id="dict-example-label">生活例句</span>
+          <div style="display:flex; gap:6px;">
+            <button id="btn-speak-example" class="btn-mini-speak">🔊 聽英文</button>
+            <button id="btn-speak-example-zh" class="btn-mini-speak zh">🗣️ 聽中文</button>
+          </div>
+        </div>
+        <p id="dict-example-en" class="example-en">Loading example...</p>
+        <p id="dict-example-zh" class="example-zh">載入翻譯中...</p>
+      </div>
+
+      <button id="btn-save-word" class="btn-save-vault">⭐ 收藏至雨果單字庫</button>
+    </div>
+  </div>
+
+  <!-- 雨果單字庫側邊抽屜 -->
+  <div id="vault-drawer" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <div class="drawer-title-group">
+          <span class="hugo-badge">🦈 Hugo 的防水大百科</span>
+          <h3>已收藏的單字 (<span id="drawer-vault-count">0</span>)</h3>
+        </div>
+        <button id="btn-close-vault" class="btn-close-modal" aria-label="關閉">✕</button>
+      </div>
+      <div id="vault-list" class="vault-list"></div>
+    </div>
+  </div>
+
+  <!-- VIP 解鎖彈窗 -->
+  <div id="pro-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card pro-modal-card">
+      <button id="btn-close-pro-modal" class="btn-close-modal" aria-label="關閉">✕</button>
+      <div class="pro-crown">👑</div>
+      <h3 id="pro-modal-title">解鎖 Ocean Talk! VIP</h3>
+      <p id="pro-modal-desc" class="pro-modal-desc">
+        開啟 VIP 權限後，即可移除全站廣告，並暢玩 <strong>Level 4 海溝深度對話</strong>與 <strong>AI 即時時事對話</strong>！
+      </p>
+      <div class="pro-perks">
+        <div>✅ 移除全站所有廣告橫幅</div>
+        <div>✅ 解鎖 Level 4 高階自然對話</div>
+        <div>✅ 支援 AI 生成每日新鮮事話題</div>
+      </div>
+      <button id="btn-demo-unlock" class="btn-save-vault">🔓 一鍵模擬開啟 VIP（測試用）</button>
+    </div>
+  </div>
+
+  <!-- 海洋繪本風自訂提示彈窗 -->
+  <div id="ocean-alert-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card ocean-alert-card">
+      <div id="ocean-alert-emoji" class="alert-hero-emoji">🎉</div>
+      <h3 id="ocean-alert-title" class="alert-title">太棒了！</h3>
+      <p id="ocean-alert-msg" class="alert-msg">你完成了本關挑戰！</p>
+      <div id="ocean-alert-reward" class="alert-reward-box hidden">+10 🐚 閃亮貝殼幣</div>
+      <button id="btn-ocean-alert-ok" class="btn-save-vault">繼續冒險 🌊</button>
+    </div>
+  </div>
+
+  <script src="js/level1_ch01.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/aquarium_data.js"></script>
+  <script src="js/aquarium.js"></script>
+</body>
+</html>
